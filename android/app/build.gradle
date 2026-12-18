@@ -107,7 +107,8 @@ android {
 
     namespace "fun.upup.musicfree"
     defaultConfig {
-        applicationId "fun.upup.musicfree"
+        // A 方案：临时签名 + 并排装——新包名配新签名，旧 App 原样保留不丢数据
+    applicationId "fun.upup.musicfree.v2"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode

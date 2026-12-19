@@ -158,9 +158,13 @@ function describeBackupFailure(error: unknown): string {
         }
     }
     const kind = classifyBackupFailure(error);
-    return error instanceof TypeError
-        ? `${kind}: network or transport error`
-        : kind;
+    // 笼统的 other 不能再只显示一个词：把异常原文带出去，用户重试时一眼看出
+    // 是未配置 WebDAV、密码错、网络超时、文件不存在还是解析失败。
+    const text = error instanceof Error ? error.message.trim() : '';
+    if (error instanceof TypeError) {
+        return `${kind}: network or transport error${text ? ` (${text.slice(0, 160)})` : ''}`;
+    }
+    return text && kind === 'other' ? `${kind}: ${text.slice(0, 160)}` : kind;
 }
 
 /** 统计信封内的曲目数，用于互通保证区间的曲目维度 */
@@ -404,7 +408,11 @@ export class Backup implements IBackup {
     async parseBackupFromWebdav(
         options?: AbortOptions,
     ): Promise<ParseBackupSourceResult> {
-        const store = createWebdavStore(this.#webdavCredentials(), options);
+        const credentials = this.#webdavCredentials();
+        if (!credentials.username || !credentials.password) {
+            throw new Error('尚未配置 WebDAV 账号或应用密码（坚果云要填应用密码，不是登录密码）');
+        }
+        const store = createWebdavStore(credentials, options);
         const sizeBytes = await store.getFileSize(WEBDAV_BACKUP_PATH);
         if (sizeBytes > MAX_INTEROP_FILE_BYTES) {
             return { ok: false, reason: 'tooLarge', sizeBytes };

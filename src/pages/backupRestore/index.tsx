@@ -31,7 +31,7 @@ import { useRestoreBackup } from './hooks/useRestoreBackup';
 import { pickTextFile } from '@/infra/documentPicker';
 import { importKumoneBackup, repairKumoneImportedPlatforms } from '@/core/playlist/importKumoneBackup';
 import { createClient } from 'webdav';
-import { backup } from '@/core/backup';
+import { backup, normalizeWebdavUrl } from '@/core/backup';
 import { showAlertDialog } from '@/widgets/overlays/AlertDialog';
 import {
     backupCancellableAtom,
@@ -75,7 +75,8 @@ export default function BackupRestoreScreen() {
     const cancellable = useAtomValue(backupCancellableAtom);
     // 只拿主机名：地址可能内嵌凭据或查询令牌，不能原样常驻在列表里
     const webdavHost = httpHostOf(useConfig('webdav.url') ?? '');
-  const webdavUrlFull = useConfig('webdav.url') ?? '';
+  // 与 core/backup 的 #webdavCredentials 同口径：旧配置只填域名时也要补 /dav（坚果云否则 410）
+  const webdavUrlFull = normalizeWebdavUrl(useConfig('webdav.url') ?? '');
   const webdavUser = useConfig('webdav.username') ?? '';
   const webdavPass = useConfig('webdav.password') ?? '';
 
@@ -226,16 +227,21 @@ export default function BackupRestoreScreen() {
       username: webdavUser,
       password: webdavPass,
     });
+    // 在线导入也要有超时：webdav 库默认不设超时，服务器不回包会永久悬着
+    const listAbort = new AbortController();
+    const listTimer = setTimeout(() => listAbort.abort(), 30_000);
     let items: any[] = [];
     try {
-      items = (await client.getDirectoryContents('/MusicFree')) as any[];
+      items = (await client.getDirectoryContents('/MusicFree', { signal: listAbort.signal })) as any[];
     } catch {
       try {
-        items = (await client.getDirectoryContents('/')) as any[];
+        items = (await client.getDirectoryContents('/', { signal: listAbort.signal })) as any[];
       } catch (e: any) {
         showToast(`列目录失败：${e?.message ?? e}`, { type: 'error' });
         return;
       }
+    } finally {
+      clearTimeout(listTimer);
     }
     const files = items.filter(
       i => i?.type === 'file' && /\.json$/i.test(i.basename ?? i.filename ?? ''),
@@ -251,9 +257,17 @@ export default function BackupRestoreScreen() {
         onPress: () => {
           (async () => {
             try {
-              const text = await client.getFileContents(f.filename, {
-                format: 'text',
-              });
+              const fileAbort = new AbortController();
+              const fileTimer = setTimeout(() => fileAbort.abort(), 30_000);
+              let text: any;
+              try {
+                text = await client.getFileContents(f.filename, {
+                  format: 'text',
+                  signal: fileAbort.signal,
+                });
+              } finally {
+                clearTimeout(fileTimer);
+              }
               const result = await importKumoneBackup(
                 typeof text === 'string' ? text : String(text),
               );

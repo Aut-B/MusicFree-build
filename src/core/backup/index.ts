@@ -63,7 +63,11 @@ const URL_DOWNLOAD_TIMEOUT_MS = 20_000 + MAX_INTEROP_FILE_BYTES / 16;
  * 这里统一补 /dav，设置页也用同一函数做保存前规范化。
  */
 export function normalizeWebdavUrl(raw: string): string {
-    const trimmed = raw.trim().replace(/\/+$/, '');
+    let trimmed = raw.trim().replace(/\/+$/, '');
+    // 用户常说「只填域名」：没写协议就补 https://（否则 httpHostOf 判非法、保存按钮都点不了）
+    if (trimmed.length > 0 && !/^https?:\/\//i.test(trimmed)) {
+        trimmed = `https://${trimmed}`;
+    }
     if (/^https?:\/\/dav\.jianguoyun\.com$/i.test(trimmed)) {
         return `${trimmed}/dav`;
     }

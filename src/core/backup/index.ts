@@ -57,6 +57,19 @@ const MAX_INTEROP_MUSIC_ITEMS = 100_000;
 const URL_DOWNLOAD_TIMEOUT_MS = 20_000 + MAX_INTEROP_FILE_BYTES / 16;
 
 /** WebDAV 远端固定位置：协议为保跨端互通而约定，不可按设备改 */
+/**
+ * 坚果云的 WebDAV 根是 https://dav.jianguoyun.com/dav，不是域名根。
+ * 只填域名时 PROPFIND 会打到 /MusicFree 并收到 410 Gone。
+ * 这里统一补 /dav，设置页也用同一函数做保存前规范化。
+ */
+export function normalizeWebdavUrl(raw: string): string {
+    const trimmed = raw.trim().replace(/\/+$/, '');
+    if (/^https?:\/\/dav\.jianguoyun\.com$/i.test(trimmed)) {
+        return `${trimmed}/dav`;
+    }
+    return trimmed;
+}
+
 const WEBDAV_DIR = '/MusicFree';
 const WEBDAV_BACKUP_PATH = `${WEBDAV_DIR}/MusicFreeBackup.json`;
 
@@ -597,8 +610,9 @@ export class Backup implements IBackup {
 
     /** 每次操作取一份连接凭据快照；地址未配置时拒绝操作 */
     #webdavCredentials(): WebdavCredentials {
-        const url = this.#config.get('webdav.url');
-        if (url === undefined || url.length === 0) {
+        const urlValue = this.#config.get('webdav.url');
+        const url = urlValue ? normalizeWebdavUrl(urlValue) : '';
+        if (!url) {
             throw new Error('尚未配置 WebDAV 服务器地址');
         }
         return {

@@ -37,6 +37,8 @@ const SORT_MODES = [
     PlaylistMusicSortMode.AlbumDesc,
     PlaylistMusicSortMode.AddedAt,
     PlaylistMusicSortMode.AddedAtDesc,
+    PlaylistMusicSortMode.Duration,
+    PlaylistMusicSortMode.DurationDesc,
 ] as const;
 
 /**

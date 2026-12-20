@@ -459,7 +459,9 @@
         "actions": {
             "playNext": "Play next",
             "addToPlaylist": "Add to playlist",
-            "remove": "Remove"
+            "remove": "Remove",
+            "moveTop": "Move to top",
+            "moveBottom": "Move to bottom"
         }
     },
     "playlistEditor": {

@@ -430,7 +430,9 @@
         "actions": {
             "playNext": "下一首播放",
             "addToPlaylist": "添加到歌单",
-            "remove": "移除"
+            "remove": "移除",
+            "moveTop": "移到最前",
+            "moveBottom": "移到最后"
         }
     },
     "playlistEditor": {

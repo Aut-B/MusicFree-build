@@ -11,6 +11,8 @@
 - 支持歌单置顶，长按歌单即可置顶或取消。
 - 歌单详情新增「批量改音源」入口，选中歌曲后可批量换成已装插件的音源。
 - 在线导入歌单时自动同步缺失插件（车机不挂 VPN 也能装）。
+- 歌单详情新增按时长正序/倒序排序，同 Spotify 的 Duration。
+- 歌单批量管理支持「移到最前/移到最后」批量调动。
 
 ### 变更
 
@@ -38,6 +40,8 @@
 - Playlists can be pinned to the top (long-press a playlist to pin or unpin).
 - Playlist detail's bulk editor can change the source of selected songs.
 - Online playlist import now installs missing plugins too (works on car units without VPN).
+- Playlist detail sort menu now includes a Duration sort (shortest / longest first).
+- Bulk playlist editing can move the selected songs to the top or bottom.
 
 ### Changed
 

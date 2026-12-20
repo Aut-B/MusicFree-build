@@ -393,6 +393,7 @@
     },
     "musicCollectionDetail": {
         "addToPlaylist": "Add to playlist",
+        "batchChangeSource": "Change source for selected",
         "batchManage": "Batch manage",
         "emptyTitle": "No songs yet",
         "a11y": {
@@ -407,6 +408,10 @@
         }
     },
     "playlistDetail": {
+        "pin": "Pin playlist",
+        "unpin": "Unpin playlist",
+        "pinned": "Pinned",
+        "unpinned": "Unpinned",
         "createdAt": "Created on {date}",
         "notFound": "Playlist not found",
         "degraded": "Playlist storage error; editing unavailable",
@@ -683,6 +688,10 @@
             "empty": "No playlists yet",
             "createPlaylist": "New playlist",
             "playlistName": "Playlist name",
+            "pin": "Pin to top",
+            "unpin": "Unpin",
+            "pinned": "Pinned",
+            "unpinned": "Unpinned",
             "batchManage": "Batch manage"
         },
         "drawer": {

@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 支持歌单置顶，长按歌单即可置顶或取消。
+- 歌单详情新增「批量改音源」入口，选中歌曲后可批量换成已装插件的音源。
+- 在线导入歌单时自动同步缺失插件（车机不挂 VPN 也能装）。
+
 ### 变更
 
 - 更新说明在条目左侧显示分类标签，条目间距也加大了。
@@ -26,6 +32,12 @@
 - 补全类型前缀并去重，应用内说明不再带末尾 issue 号。
 - 新增「开发者」小节，仅入更新日志和 Release，不进弹窗；纯开发者版可发版。
 - 发布时对超过中文 40 字或英文 100 字符的条目发出非阻塞警告。
+
+### Added
+
+- Playlists can be pinned to the top (long-press a playlist to pin or unpin).
+- Playlist detail's bulk editor can change the source of selected songs.
+- Online playlist import now installs missing plugins too (works on car units without VPN).
 
 ### Changed
 
